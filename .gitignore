@@ -1,0 +1,23 @@
+# Environment
+.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Knowledge base PDFs (user-uploaded data)
+backend/knowledge_base/*.pdf
+
+# Local Databases and Secrets
+chats.json
+users.json
+token.json
+qdrant_storage/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

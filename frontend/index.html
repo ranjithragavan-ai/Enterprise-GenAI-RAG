@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="glass-card login-card">
+                <h2>Welcome Back</h2>
+                <p>Sign in to access your dashboard</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required placeholder="Enter your username">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="Enter your password">
+                    </div>
+                    <div id="login-error" class="error-msg hidden">Invalid credentials. Please try again.</div>
+                    <button type="submit" class="btn primary-btn">Sign In</button>
+                </form>
+                <div class="login-hints">
+                    <small>Testing accounts:<br/>admin / password123<br/>user / password123</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="screen hidden">
+            <header class="dashboard-header">
+                <h2>Dashboard</h2>
+                <button id="logout-btn" class="btn secondary-btn">Log Out</button>
+            </header>
+            <div class="dashboard-content">
+                <div class="action-cards">
+                    <div class="glass-card action-card" id="chat-action">
+                        <div class="icon chat-icon">💬</div>
+                        <h3>Chat</h3>
+                        <p>Interact with the AI Assistant</p>
+                        <button id="open-chat-btn" class="btn primary-btn">Open Chat</button>
+                    </div>
+                    <div class="glass-card action-card admin-only hidden" id="admin-action">
+                        <div class="icon admin-icon">⚙️</div>
+                        <h3>Admin</h3>
+                        <p>Manage Knowledge Base</p>
+                        <button id="open-admin-btn" class="btn primary-btn">Go to Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chat-screen" class="screen hidden">
+            <header class="dashboard-header">
+                <button class="btn icon-btn back-to-dashboard">← Back</button>
+                <h2>AI Chat Assistant</h2>
+                <div class="spacer"></div>
+            </header>
+            <div class="chat-container">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message ai-message">
+                        <div class="message-content">Hello! How can I help you today?</div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <form id="chat-form">
+                        <input type="text" id="chat-input" required placeholder="Type your message here...">
+                        <button type="submit" class="btn primary-btn send-btn">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Screen -->
+        <div id="admin-screen" class="screen hidden">
+            <header class="dashboard-header">
+                <button class="btn icon-btn back-to-dashboard">← Back</button>
+                <h2>Knowledge Base Administration</h2>
+                <div class="spacer"></div>
+            </header>
+            <div class="admin-content">
+                <div class="glass-card stats-card">
+                    <h3>Knowledge Base Stats</h3>
+                    <div class="stat-number" id="pdf-count">Loading...</div>
+                    <p>Total PDFs in Database</p>
+                </div>
+                
+                <div class="glass-card upload-card">
+                    <h3>Upload New Document</h3>
+                    <form id="upload-form">
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="pdf-upload" accept=".pdf" multiple required>
+                            <label for="pdf-upload" class="file-upload-label">
+                                <span class="upload-icon">📄</span>
+                                <span class="upload-text">Choose PDF files or drag them here</span>
+                            </label>
+                        </div>
+                        <div id="upload-status" class="status-msg hidden"></div>
+                        <button type="submit" class="btn primary-btn upload-btn" id="submit-upload-btn" disabled>Upload to Knowledge Base</button>
+                    </form>
+                </div>
+                
+                <div class="glass-card delete-card" style="margin-top: 20px;">
+                    <h3>Manage Documents</h3>
+                    <p>Select a document to delete from the Knowledge Base</p>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <input type="text" id="delete-doc-input" list="document-list" placeholder="Search for a document..." style="flex: 1; padding: 10px; border-radius: 4px; border: 1px solid #ccc;">
+                        <datalist id="document-list"></datalist>
+                        <button id="delete-doc-btn" class="btn secondary-btn" style="white-space: nowrap;">Delete Document</button>
+                    </div>
+                </div>
+                
+                <div class="glass-card telemetry-card" style="margin-top: 20px; overflow-x: auto;">
+                    <h3>Telemetry & Observability</h3>
+                    <p>Monitor system evaluations and full execution traces</p>
+                    
+                    <div class="telemetry-filters" style="display: flex; gap: 10px; margin-top: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                        <input type="text" id="filter-user" placeholder="Filter by Username..." style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                        <select id="filter-route" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                            <option value="">All Routes</option>
+                            <option value="KNOWLEDGE">Knowledge</option>
+                            <option value="CONTRACTS">Contracts</option>
+                            <option value="GENERAL">General</option>
+                        </select>
+                        <button id="apply-filters-btn" class="btn primary-btn" style="padding: 8px 16px;">Apply Filters</button>
+                    </div>
+
+                    <table class="telemetry-table" style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid #ccc;">
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Route</th>
+                                <th>Latency (s)</th>
+                                <th>Trust Score</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telemetry-tbody">
+                            <tr><td colspan="6">Loading telemetry...</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span id="pagination-info">Showing 0-0 of 0 logs</span>
+                        <div style="display: flex; gap: 10px;">
+                            <button id="prev-page-btn" class="btn secondary-btn" disabled>Previous</button>
+                            <button id="next-page-btn" class="btn secondary-btn" disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trace Modal -->
+        <div id="trace-modal" class="modal hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; justify-content: center; align-items: center;">
+            <div class="modal-content glass-card" style="width: 80%; max-width: 800px; max-height: 80vh; overflow-y: auto; position: relative;">
+                <button id="close-trace-modal" class="btn icon-btn" style="position: absolute; top: 10px; right: 10px; font-size: 20px;">✕</button>
+                <h3>Execution Trace Details</h3>
+                <pre id="trace-json-content" style="background: rgba(0,0,0,0.1); padding: 15px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; font-family: monospace; font-size: 0.85em;"></pre>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+fastapi==0.109.2
+uvicorn==0.27.1
+pydantic>=2.8.2
+python-multipart==0.0.9
+sqlalchemy
+psycopg2-binary
+python-dotenv
+qdrant-client
+langchain
+langchain-community
+langchain-google-genai
+langchain-qdrant
+PyMuPDF
+bcrypt
+python-jose[cryptography]
+google-generativeai
